@@ -41,8 +41,7 @@ if [[ -z "$title_id" ]]; then
 fi
 
 # Read runner settings (display_mode=kms|sdl2, logging=1|0, power_mode=auto|performance|balanced|saver, fast=1|0)
-# Default to sdl2 to prevent KMS display-lock when returning to launcher
-display_mode="sdl2"
+display_mode="kms"
 logging="1"
 power_mode="auto"
 fast_mode="1"
