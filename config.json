@@ -1,0 +1,9 @@
+{
+    "label": "3DS Native",
+    "icon": "icon.png",
+    "iconsel": "icon.png",
+    "launch": "launch.sh",
+    "version": "1.0.0",
+    "description": "Chơi game 3DS native (Pocket Native JM)",
+    "themecolor": "4B6BFF"
+}
