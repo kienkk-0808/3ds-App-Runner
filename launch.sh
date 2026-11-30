@@ -35,6 +35,15 @@ has_interpose() {
     return 1
 }
 
+reset_display() {
+    printf "\033c" > /dev/tty0 2>/dev/null || true
+    echo 0 > /sys/class/drm/card0-DSI-1/rotate 2>/dev/null || true
+    echo 0 > /sys/class/drm/card0-DSI-1/force_rotate 2>/dev/null || true
+    if [ -x "/usr/trimui/bin/pic2fb_drm" ]; then
+        /usr/trimui/bin/pic2fb_drm /usr/trimui/bin/splash.png 60 >/dev/null 2>&1 || true
+    fi
+}
+
 run_launcher() {
     local libdir="$LAUNCHER_DIR/libs/libs.aarch64"
     local gptokeyb="$LAUNCHER_DIR/libs/gptokeyb2"
@@ -47,13 +56,16 @@ run_launcher() {
     fi
 
     LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-        ./libs/love .
+        ./libs/love . > /tmp/3ds_launcher.log 2>&1
     local ret=$?
 
     pkill -9 -x gptokeyb2 2>/dev/null || true
 
     # Exit code 2 means the user selected a 3DS game to launch
-    [ "$ret" -ne 2 ] && exit "$ret"
+    if [ "$ret" -ne 2 ]; then
+        reset_display
+        exit "$ret"
+    fi
 }
 
 run_game() {
@@ -63,11 +75,25 @@ run_game() {
     bash "$RUNTIME_DIR/run-3ds.sh" "$game_dir"
 }
 
+cleanup() {
+    killall -9 pocket_native_jm 2>/dev/null || true
+    pkill -9 -x gptokeyb2 2>/dev/null || true
+    reset_display
+}
+trap cleanup EXIT INT TERM
+
+reset_display
 run_scan
 
 while true; do
     run_launcher
     touch "$RESUME_FILE"
     run_game || true
+
+    # Clean up lingering processes and restore display state
+    killall -9 pocket_native_jm 2>/dev/null || true
+    sleep 0.3
+    reset_display
+
     run_scan
 done

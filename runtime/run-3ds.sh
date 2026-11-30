@@ -41,7 +41,8 @@ if [[ -z "$title_id" ]]; then
 fi
 
 # Read runner settings (display_mode=kms|sdl2, logging=1|0, power_mode=auto|performance|balanced|saver, fast=1|0)
-display_mode="kms"
+# Default to sdl2 to prevent KMS display-lock when returning to launcher
+display_mode="sdl2"
 logging="1"
 power_mode="auto"
 fast_mode="1"
@@ -102,10 +103,8 @@ fi
 [ -f "$data/drops.txt" ] && export ZAKURO_DROP_DRAWS="$(cat "$data/drops.txt")"
 
 # Wake any offline CPU cores on Allwinner A523
-offline=""
 for c in /sys/devices/system/cpu/cpu[1-9]/online; do
     if [ -f "$c" ] && [ "$(cat "$c" 2>/dev/null)" = "0" ]; then
-        offline="$offline $c"
         echo 1 > "$c" 2>/dev/null || true
     fi
 done
@@ -149,8 +148,6 @@ fi
 
 bash "$RUNTIME_DIR/power.sh" normal >/dev/null 2>&1 || true
 
-for c in $offline; do
-    echo 0 > "$c" 2>/dev/null || true
-done
+# Do NOT turn CPU cores offline upon exit to prevent kernel freezes on A523 Longan
 
 exit "$status"
