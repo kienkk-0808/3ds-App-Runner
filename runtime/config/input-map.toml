@@ -1,0 +1,20 @@
+complete = true
+
+[keys]
+A = 305
+B = 304
+"D-pad Down" = 545
+"D-pad Left" = 546
+"D-pad Right" = 547
+"D-pad Up" = 544
+L = 310
+"L2 / ZL" = 312
+L3 = 706
+Menu = 708
+R = 311
+"R2 / ZR" = 313
+R3 = 707
+Select = 704
+Start = 705
+X = 308
+Y = 307
